@@ -1,212 +1,65 @@
-# ZooAPI
-This is my API Project for Zoo Animals, created in C#
+# Zoo API
 
-Dependencies and packages:
+A REST API for managing zoos and animals, built with ASP.NET Core and Entity Framework Core on MySQL.
 
-![image](https://github.com/johntse1/ZooAPI/blob/main/dependencies.PNG)
+## Built with
 
-Ensure that the connection string is set to your database.
+- C# / .NET 6, ASP.NET Core Web API
+- Entity Framework Core with the Pomelo MySQL provider
 
-![image](https://github.com/johntse1/ZooAPI/blob/main/connectionstring.PNG)
+## Running locally
 
-##Routes
-## GET
-### GET [/api/Zoos/{Optional ID}]
-Returns all Zoos recorded in the database. If an ID is provided, it will link to the zoo with the specific id.
+You need the .NET 6 SDK and a MySQL server.
 
-### Example calling GET /api/Zoos
+1. Create the database:
+
+   ```sql
+   CREATE DATABASE uszoos;
+   USE uszoos;
+   CREATE TABLE Zoo (ZooID INT AUTO_INCREMENT PRIMARY KEY, ZooName VARCHAR(100), Location VARCHAR(100));
+   CREATE TABLE Animal (AnimalID INT AUTO_INCREMENT PRIMARY KEY, AnimalName VARCHAR(100), SubSpecies VARCHAR(100));
+   ```
+
+2. Set your connection string without committing it:
+
+   ```
+   dotnet user-secrets init
+   dotnet user-secrets set "ConnectionStrings:MyConnection" "Server=127.0.0.1;Port=3306;Database=uszoos;User=<user>;Password=<password>"
+   ```
+
+3. Run it:
+
+   ```
+   dotnet run --project ZooAPI.csproj --launch-profile ZooAPI
+   ```
+
+The API listens on `http://localhost:5206`.
+
+## Endpoints
+
+| Method | Route | Does |
+|---|---|---|
+| GET | `/api/Zoos` | List all zoos |
+| GET | `/api/Zoos/{id}` | Get one zoo |
+| POST | `/api/Zoos` | Add a zoo |
+| PUT | `/api/Zoos/{id}` | Update a zoo |
+| DELETE | `/api/Zoos/{id}` | Delete a zoo |
+
+`/api/Animals` supports the same five operations.
+
+## Example
+
 ```
-[
-    {
-        "zooID": 1,
-        "zooName": "Bronx Zoo",
-        "location": "NYC"
-    },
-    {
-        "zooID": 2,
-        "zooName": "Staten Island Zoo",
-        "location": "Not in NYC"
-    }
-]
+POST /api/Zoos
+{ "zooName": "Queens Zoo", "location": "Queens" }
 ```
 
-### Example calling GET /api/Zoos/1
-```
+```json
 {
-    "zooID": 1,
-    "zooName": "Bronx Zoo",
-    "location": "NYC"
-}
-```
-### GET [/api/Animals/{Optional ID}]
-Returns all animals available in the database. If an ID is provided, it will link to the animal with the specific id.
-
-### Example calling GET /api/Animals
-```
-[
-    {
-        "animalID": 1,
-        "animalName": "African Lion",
-        "subSpecies": "Lion"
-    },
-    {
-        "animalID": 2,
-        "animalName": "Amur Tiger",
-        "subSpecies": "Tiger"
-    },
-    {
-        "animalID": 3,
-        "animalName": "Anaconda",
-        "subSpecies": "SubSpecies"
-    },
-    {
-        "animalID": 4,
-        "animalName": "Andean Condor",
-        "subSpecies": "Condor"
-    }
-]
-```
-### Example calling GET /api/Animals/1
-
-```
-{
-    "animalID": 1,
-    "animalName": "African Lion",
-    "subSpecies": "Lion"
-}
-```
-### Post Requests
-POST ```/api/Zoos```
-
-Designed to put Zoo names and locations into the database
-
-Example:
-```
-{
-    "zooName": "Queens Zoo",
-    "location": "Queens"
+  "statusCode": 201,
+  "statusDescription": "Success: Zoo was created",
+  "result": { "zooID": 3, "zooName": "Queens Zoo", "location": "Queens" }
 }
 ```
 
-Which gives the result:
-```
-    "statusCode": 201,
-    "statusDescription": "Success: Zoo was created",
-    "result": {
-        "zooID": 3,
-        "zooName": "Queens Zoo",
-        "location": "Queens"
-    }
-```
-
-POST ```/api/Animals```
-
-Designed to put Animal and locations into the database
-
-Example:
-```
-{
-   "animalName": "Willy Nilly Badger",
-   "subSpecies": "Badger"
-}
-```
-
-Which gives the result
-```
-{
-    "statusCode": 201,
-    "statusDescription": "Success: Animal added",
-    "result": {
-        "urlHelper": null,
-        "actionName": "GetAnimals",
-        "controllerName": null,
-        "routeValues": {
-            "id": 7
-        },
-        "value": {
-            "animalID": 7,
-            "animalName": "Willy Nilly Badger",
-            "subSpecies": "Badger"
-        },
-        "formatters": [],
-        "contentTypes": [],
-        "declaredType": null,
-        "statusCode": 201
-    }
-}
-```
-**NOTE: There is an optional ZooID input** 
-Example:
-```
-{
-   "animalName": "Brown Bear",
-   "subSpecies": "Bear",
-   "zooID":1
-}
-```
-Result:
-```
-{
-    "statusCode": 201,
-    "statusDescription": "Success: Animal added",
-    "result": {
-        "urlHelper": null,
-        "actionName": "GetAnimals",
-        "controllerName": null,
-        "routeValues": {
-            "id": 8
-        },
-        "value": {
-            "animalID": 8,
-            "animalName": "Brown Bear",
-            "subSpecies": "Bear"
-        },
-        "formatters": [],
-        "contentTypes": [],
-        "declaredType": null,
-        "statusCode": 201
-    }
-}
-```
-### Delete Requests
-DELETE ```/api/Animals/{id}```
-DELETE ```/api/Zoos/{id}```
-
-You are able to delete specific entries within the database by id.
-## Animal
-Status Codes:
-
-Successful:
-```
-{
-    "statusCode": 200,
-    "statusDescription": "Success, Animal deleted :(",
-    "result": ""
-}
-```
-Unsuccessful:
-```
-{
-    "statusCode": 404,
-    "statusDescription": "Error Not Found: Animal does not exist",
-    "result": null
-}
-```
-
-## Zoo
-Successful:
-```
-{
-    "statusCode": 200,
-    "statusDescription": "Success: Zoo was deleted",
-    "result": ""
-}
-```
-Unsuccessful:
-```
-{
-    "statusCode": 404,
-    "statusDescription": "Error: Not Found: Zoo does not exist",
-    "result": null
-}
-```
+Successful and not-found responses share this shape: `statusCode`, `statusDescription`, `result`.
